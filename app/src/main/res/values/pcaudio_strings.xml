@@ -28,4 +28,10 @@
     <string name="pcaudio_code_ok" tools:ignore="MissingTranslation">Pair</string>
     <string name="pcaudio_code_bad" tools:ignore="MissingTranslation">Wrong code. Check the PC and try again.</string>
     <string name="pcaudio_code_locked" tools:ignore="MissingTranslation">Too many wrong codes. Wait about 15 seconds and type the new code shown on the PC.</string>
+    <string name="pcaudio_party_volume_header" tools:ignore="MissingTranslation">Volume</string>
+    <string name="pcaudio_party_volume_phone" tools:ignore="MissingTranslation">Media volume</string>
+    <string name="pcaudio_party_volume_pc" tools:ignore="MissingTranslation">PC volume</string>
+    <string name="pcaudio_party_volume_app" tools:ignore="MissingTranslation">App volume</string>
+    <string name="pcaudio_party_volume_footer" tools:ignore="MissingTranslation">App volume lowers the music inside SolanoMusic. Media volume is the phone\'s own, the one the volume keys change.</string>
+    <string name="pcaudio_party_volume_footer_pc" tools:ignore="MissingTranslation">App volume lowers the music inside SolanoMusic, and also what goes to the PC. Media volume is the phone\'s own and stays low while audio is sent to the PC.</string>
 </resources>

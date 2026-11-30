@@ -2,6 +2,11 @@ package com.music.solanomusic.ui.screens
 
 import com.music.solanomusic.ui.icons.SfIcons
 import android.content.Intent
+import android.database.ContentObserver
+import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.compose.animation.animateColorAsState
@@ -32,8 +37,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.material.icons.rounded.CloudDone
+import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Dns
@@ -57,6 +65,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +78,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
@@ -94,6 +104,10 @@ import com.music.solanomusic.data.listentogether.PartyActivity
 import com.music.solanomusic.data.listentogether.PartyMember
 import com.music.solanomusic.data.listentogether.ServerConnectionState
 import com.music.solanomusic.data.listentogether.ServerUrlError
+import com.music.solanomusic.pcaudio.PcAudioState
+import com.music.solanomusic.playback.audio.AppVolume
+import com.music.solanomusic.ui.player.ThinSlider
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -873,6 +887,8 @@ private fun InAParty(
 
     NowPlayingInTheParty(state)
 
+    PartyVolumeSection()
+
     SettingsGroup(
         header = stringResource(
             R.string.listen_together_listening,
@@ -925,6 +941,108 @@ private fun InAParty(
             title = stringResource(R.string.listen_together_leave),
             subtitle = stringResource(R.string.listen_together_leave_subtitle),
             onClick = onLeave,
+        )
+    }
+}
+
+/**
+ * Two volumes, and a third while audio is being sent to a PC.
+ *
+ * The first bar is the app's own volume ([AppVolume], applied inside the audio
+ * chain); the second is the phone's media volume, the one the hardware keys
+ * move. They multiply. The computer-icon bar is only there while the "Audio to
+ * PC" stream is on, because that is the only time it controls anything; it
+ * drives [PcAudioState.pcVolume], which the PC receiver reads from `/state`.
+ */
+@Composable
+private fun PartyVolumeSection() {
+    val context = LocalContext.current
+    val audio = remember { context.getSystemService(AudioManager::class.java) }
+    val maxSteps = remember { audio?.getStreamMaxVolume(AudioManager.STREAM_MUSIC)?.coerceAtLeast(1) ?: 15 }
+    fun readPhone(): Float = (audio?.getStreamVolume(AudioManager.STREAM_MUSIC) ?: 0).toFloat() / maxSteps
+    var phoneLevel by remember { mutableFloatStateOf(readPhone()) }
+    // Hardware keys and the system panel move the stream behind our back.
+    DisposableEffect(context) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                phoneLevel = readPhone()
+            }
+        }
+        context.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, observer)
+        onDispose { context.contentResolver.unregisterContentObserver(observer) }
+    }
+
+    val pcActive by PcAudioState.running.collectAsStateWithLifecycle()
+    val pcLevel by PcAudioState.pcVolume.collectAsStateWithLifecycle()
+    val appLevel by AppVolume.level.collectAsStateWithLifecycle()
+
+    SettingsGroup(
+        header = stringResource(R.string.pcaudio_party_volume_header),
+        footer = stringResource(
+            if (pcActive) R.string.pcaudio_party_volume_footer_pc else R.string.pcaudio_party_volume_footer,
+        ),
+    ) {
+        // Inside the app: the music's own level, whatever the phone is set to.
+        PartyVolumeBar(
+            icon = Icons.Rounded.MusicNote,
+            description = stringResource(R.string.pcaudio_party_volume_app),
+            level = appLevel,
+            onLevelChange = { AppVolume.set(context, it) },
+        )
+        RowDivider()
+        // The phone's media volume, the same one the hardware keys move.
+        PartyVolumeBar(
+            icon = Icons.AutoMirrored.Rounded.VolumeUp,
+            description = stringResource(R.string.pcaudio_party_volume_phone),
+            level = phoneLevel,
+            onLevelChange = { value ->
+                phoneLevel = value
+                try {
+                    audio?.setStreamVolume(AudioManager.STREAM_MUSIC, (value * maxSteps).roundToInt(), 0)
+                } catch (_: SecurityException) {
+                    // Do-not-disturb rules can refuse a change.
+                }
+            },
+        )
+        if (pcActive) {
+            RowDivider()
+            PartyVolumeBar(
+                icon = Icons.Rounded.Computer,
+                description = stringResource(R.string.pcaudio_party_volume_pc),
+                level = pcLevel,
+                onLevelChange = PcAudioState::setPcVolume,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PartyVolumeBar(
+    icon: ImageVector,
+    description: String,
+    level: Float,
+    onLevelChange: (Float) -> Unit,
+) {
+    val ink = MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = ROW_INSET, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(14.dp))
+        ThinSlider(
+            value = level,
+            onValueChange = onLevelChange,
+            modifier = Modifier.weight(1f),
+            idleHeight = 6.dp,
+            activeHeight = 10.dp,
+            activeColor = ink.copy(alpha = 0.9f),
+            inactiveColor = ink.copy(alpha = 0.18f),
         )
     }
 }

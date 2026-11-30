@@ -72,6 +72,7 @@ class SolanoMusicApplication : Application(), SingletonImageLoader.Factory, Conf
         // A fresh process means no PC stream is running: if the last one was killed
         // before it could give the volume back, give it back now.
         com.music.solanomusic.pcaudio.PcAudioVolume.restore(this)
+        com.music.solanomusic.playback.audio.AppVolume.load(this)
         PlayerPlatform.install(AndroidPlayerHost(this))
         com.music.solanomusic.ui.AppUi.install(com.music.solanomusic.ui.AndroidAppUiHost)
         // The shared data layer (lyrics, the YouTube Music client) logs to

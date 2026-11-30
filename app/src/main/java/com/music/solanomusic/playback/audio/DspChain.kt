@@ -41,6 +41,9 @@ class DspChain(
     private var currentSampleRate: Int = 0
     private var processCounter: Long = 0L
 
+    /** The app volume gain the last block ended on; see [applyAppVolume]. */
+    private var appGain: Float = AppVolume.gain
+
     override fun configure(sampleRate: Int, channelCount: Int) {
         this.currentSampleRate = sampleRate
         spatial.configure(sampleRate, channelCount)
@@ -84,6 +87,37 @@ class DspChain(
         // after them to see; the loudness stage's limiter is what catches whatever survives.
         loudness.holdLimiter = equalizer.isShaping || spatial.enabled
         loudness.process(block)
+        applyAppVolume(block)
+    }
+
+    /**
+     * The app's own volume, last so nothing after it can undo it and the
+     * limiter above has already seen the full-scale signal. Ramped across the
+     * block from where the previous block ended, so a drag of the slider is a
+     * slide and not a step. Does nothing at unity.
+     */
+    private fun applyAppVolume(block: AudioBlock) {
+        val target = AppVolume.gain
+        val from = appGain
+        if (from == 1f && target == 1f) return
+        val channels = block.channelCount
+        val frames = block.frameCount
+        val samples = block.samples
+        if (from == target) {
+            for (i in 0 until frames * channels) samples[i] *= target
+        } else {
+            val step = (target - from) / frames
+            var g = from
+            var index = 0
+            for (frame in 0 until frames) {
+                g += step
+                for (c in 0 until channels) {
+                    samples[index] *= g
+                    index++
+                }
+            }
+        }
+        appGain = target
     }
 
     @Suppress("DEPRECATION")

@@ -32,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -910,12 +911,26 @@ object YtMusicRepository {
             // Library Songs auto-playlist included) is read from its own
             // shelf so a trailing "Suggested tracks" shelf never joins in.
             val shelf = InnertubeParser.parsePlaylistShelf(response)
+            val before = out.size
             (shelf?.songs ?: InnertubeParser.collectSongsDeep(response, show)).forEach { out[it.videoId] = it }
+            // A continuation that teaches nothing is a feed looping back on
+            // itself; with the cap this high it is what ends the walk.
+            if (page > 1 && out.size == before) break
             val token = shelf?.continuation ?: InnertubeParser.continuationToken(response)
             if (token == null || page++ >= MAX_PAGES) break
-            response = runCatching { Innertube.browseContinuation(token) }.getOrNull() ?: break
+            // One dropped request must not leave a long playlist cut short
+            // without a word, so a page is retried before the walk gives up.
+            response = continuationWithRetry(token) ?: break
         }
         return out.values.toList()
+    }
+
+    private suspend fun continuationWithRetry(token: String): JsonObject? {
+        repeat(CONTINUATION_ATTEMPTS) { attempt ->
+            runCatching { Innertube.browseContinuation(token) }.getOrNull()?.let { return it }
+            if (attempt < CONTINUATION_ATTEMPTS - 1) delay(CONTINUATION_RETRY_MS * (attempt + 1))
+        }
+        return null
     }
 
     /**
@@ -946,7 +961,15 @@ object YtMusicRepository {
 
     private suspend fun libraryItemsPaged(browseId: String): List<ShelfItem> = itemsPaged(browseId, null)
 
-    const val MAX_PAGES = 10
+    /**
+     * Pages followed by the walks that must return a whole list (~100 rows a
+     * page): 100 pages is about 10 000 tracks. It was 10, which silently cut a
+     * ~1000-track playlist short when queued from a card or a library list.
+     */
+    const val MAX_PAGES = 100
+
+    private const val CONTINUATION_ATTEMPTS = 3
+    private const val CONTINUATION_RETRY_MS = 500L
 
     /**
      * Liked Music: the `LM` auto-playlist, addressed as a playlist browse id.

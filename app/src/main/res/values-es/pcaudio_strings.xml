@@ -28,4 +28,10 @@
     <string name="pcaudio_code_ok">Emparejar</string>
     <string name="pcaudio_code_bad">Código incorrecto. Revisa la PC e inténtalo de nuevo.</string>
     <string name="pcaudio_code_locked">Demasiados códigos incorrectos. Espera unos 15 segundos y escribe el código nuevo que muestra la PC.</string>
+    <string name="pcaudio_party_volume_header">Volumen</string>
+    <string name="pcaudio_party_volume_phone">Volumen multimedia</string>
+    <string name="pcaudio_party_volume_pc">Volumen de la PC</string>
+    <string name="pcaudio_party_volume_app">Volumen de la app</string>
+    <string name="pcaudio_party_volume_footer">El volumen de la app baja la música por dentro de SolanoMusic. El volumen multimedia es el del teléfono, el que cambian las teclas de volumen.</string>
+    <string name="pcaudio_party_volume_footer_pc">El volumen de la app baja la música por dentro de SolanoMusic y también lo que va a la PC. El volumen multimedia es el del teléfono y se queda bajo mientras el audio se envía a la PC.</string>
 </resources>
