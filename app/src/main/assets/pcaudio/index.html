@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SolanoMusic → PC</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --card:#161b22; --fg:#e6edf3; --dim:#8b949e; --acc:#ff375f; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; background:var(--bg); color:var(--fg);
+         font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { width:min(420px,92vw); background:var(--card); border-radius:20px; padding:28px; text-align:center; }
+  h1 { margin:0 0 4px; font-size:20px; }
+  #status { color:var(--dim); margin:0 0 20px; min-height:1.4em; }
+  button { font:inherit; font-weight:600; border:0; border-radius:999px; padding:12px 28px; cursor:pointer;
+           background:var(--acc); color:#fff; }
+  button.off { background:#30363d; }
+  .row { display:flex; align-items:center; gap:12px; margin-top:18px; text-align:left; }
+  .row label { width:80px; color:var(--dim); font-size:14px; }
+  .row input[type=range], .row select { flex:1; accent-color:var(--acc); }
+  select { background:#0d1117; color:var(--fg); border:1px solid #30363d; border-radius:8px; padding:6px; }
+  #meter { height:8px; border-radius:4px; background:#0d1117; overflow:hidden; margin:0 0 20px; }
+  #bar { height:100%; width:0; background:var(--acc); transition:width .08s linear; }
+  small { display:block; margin-top:18px; color:var(--dim); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>SolanoMusic → PC</h1>
+  <p id="status"></p>
+  <div id="meter"><div id="bar"></div></div>
+  <button id="toggle"></button>
+  <div class="row"><label id="lVol"></label><input id="vol" type="range" min="0" max="100" value="100"></div>
+  <div class="row"><label id="lBuf"></label>
+    <select id="buf"><option value="150">150 ms</option><option value="300" selected>300 ms</option><option value="800">800 ms</option></select>
+  </div>
+  <small id="info"></small>
+</main>
+<script>
+(function () {
+  var T = {
+    en: { start:'▶ Listen', stop:'■ Stop', idle:'Press play to listen to your phone here.', conn:'Connecting…',
+          live:'Listening', retry:'Connection lost, retrying…', vol:'Volume', buf:'Buffer',
+          info:'A bigger buffer avoids stutter on weak Wi-Fi; a smaller one cuts delay.' },
+    es: { start:'▶ Escuchar', stop:'■ Detener', idle:'Pulsa reproducir para escuchar tu teléfono aquí.', conn:'Conectando…',
+          live:'Escuchando', retry:'Conexión perdida, reintentando…', vol:'Volumen', buf:'Búfer',
+          info:'Un búfer mayor evita cortes con Wi-Fi débil; uno menor reduce el retraso.' }
+  };
+  var L = T[(navigator.language || 'en').slice(0, 2)] || T.en;
+  var $ = function (id) { return document.getElementById(id); };
+  var key = new URLSearchParams(location.search).get('k') || '';
+
+  var ctx = null, gain = null, ws = null, active = false;
+  var rate = 48000, ch = 2, nextTime = 0, bytes = 0;
+
+  $('lVol').textContent = L.vol; $('lBuf').textContent = L.buf; $('info').textContent = L.info;
+  function ui() {
+    $('toggle').textContent = active ? L.stop : L.start;
+    $('toggle').className = active ? 'off' : '';
+  }
+  function status(t) { $('status').textContent = t; }
+  status(L.idle); ui();
+
+  function target() { return Number($('buf').value) / 1000; }
+
+  function connect() {
+    if (!active) return;
+    status(L.conn);
+    var proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    ws = new WebSocket(proto + location.host + '/ws?k=' + encodeURIComponent(key));
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = function () { nextTime = 0; };
+    ws.onmessage = function (e) {
+      if (typeof e.data === 'string') {
+        var cfg = JSON.parse(e.data); rate = cfg.rate; ch = cfg.channels; status(L.live); return;
+      }
+      bytes += e.data.byteLength;
+      play(e.data);
+    };
+    ws.onclose = function () {
+      if (!active) return;
+      status(L.retry);
+      setTimeout(connect, 1500);
+    };
+  }
+
+  function play(buf) {
+    if (!ctx) return;
+    var pcm = new Int16Array(buf);
+    var frames = Math.floor(pcm.length / ch);
+    if (frames === 0) return;
+    var ab = ctx.createBuffer(ch, frames, rate);
+    var peak = 0;
+    for (var c = 0; c < ch; c++) {
+      var d = ab.getChannelData(c);
+      for (var i = 0; i < frames; i++) {
+        var v = pcm[i * ch + c];
+        d[i] = v / 32768;
+        if ((i & 7) === 0) { var a = v < 0 ? -v : v; if (a > peak) peak = a; }
+      }
+    }
+    $('bar').style.width = Math.min(100, Math.round(peak / 327.68)) + '%';
+
+    var now = ctx.currentTime, t = target();
+    if (nextTime < now + 0.01) nextTime = now + t;          // first chunk, or we ran dry: re-anchor
+    if (nextTime - now > t * 2 + 0.5) return;               // drifted far ahead: skip this chunk
+    var src = ctx.createBufferSource();
+    src.buffer = ab; src.connect(gain);
+    src.start(nextTime);
+    nextTime += ab.duration;
+  }
+
+  function start() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    try { ctx = new AC({ sampleRate: 48000 }); } catch (e) { ctx = new AC(); }
+    gain = ctx.createGain(); gain.gain.value = $('vol').value / 100; gain.connect(ctx.destination);
+    if (ctx.state === 'suspended') ctx.resume();
+    active = true; ui(); connect();
+  }
+  function stop() {
+    active = false; ui();
+    if (ws) { try { ws.close(); } catch (e) {} ws = null; }
+    if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; }
+    $('bar').style.width = '0'; status(L.idle);
+  }
+
+  $('toggle').onclick = function () { active ? stop() : start(); };
+  $('vol').oninput = function () { if (gain) gain.gain.value = $('vol').value / 100; };
+  $('buf').onchange = function () { nextTime = 0; };
+})();
+</script>
+</body>
+</html>

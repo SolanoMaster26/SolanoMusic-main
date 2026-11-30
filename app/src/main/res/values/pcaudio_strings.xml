@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="pcaudio_tile_label" tools:ignore="MissingTranslation">Audio to PC</string>
+    <string name="pcaudio_tile_on" tools:ignore="MissingTranslation">Sending</string>
+    <string name="pcaudio_tile_off" tools:ignore="MissingTranslation">Tap to start</string>
+    <string name="pcaudio_channel_name" tools:ignore="MissingTranslation">Audio to PC</string>
+    <string name="pcaudio_notif_title" tools:ignore="MissingTranslation">Sending audio to PC · %1$d listening</string>
+    <string name="pcaudio_notif_starting" tools:ignore="MissingTranslation">Starting…</string>
+    <string name="pcaudio_stop" tools:ignore="MissingTranslation">Stop</string>
+    <string name="pcaudio_share" tools:ignore="MissingTranslation">Share link</string>
+    <string name="pcaudio_copy" tools:ignore="MissingTranslation">Copy link</string>
+    <string name="pcaudio_copied" tools:ignore="MissingTranslation">Link copied</string>
+    <string name="pcaudio_dialog_title" tools:ignore="MissingTranslation">Audio to PC is on</string>
+    <string name="pcaudio_dialog_body" tools:ignore="MissingTranslation">Open this link in the browser of a PC on the same Wi-Fi, then press play:\n\n%1$s</string>
+    <string name="pcaudio_no_network" tools:ignore="MissingTranslation">No Wi-Fi address found. Connect to Wi-Fi, or over USB run \"adb forward tcp:%1$d tcp:%1$d\" and open http://localhost:%1$d on the PC with the link\'s ?k= code.</string>
+    <string name="pcaudio_failed" tools:ignore="MissingTranslation">Could not start audio stream.</string>
+    <string name="pcaudio_picker_title" tools:ignore="MissingTranslation">Play on a PC</string>
+    <string name="pcaudio_picker_searching" tools:ignore="MissingTranslation">Looking for PCs on this Wi-Fi…</string>
+    <string name="pcaudio_picker_help" tools:ignore="MissingTranslation">No PC found. Open SolanoMusic PC on the same Wi-Fi network.</string>
+    <string name="pcaudio_picker_choose" tools:ignore="MissingTranslation">Choose a PC</string>
+    <string name="pcaudio_picker_row_paired" tools:ignore="MissingTranslation">%1$s  ✓ paired</string>
+    <string name="pcaudio_picker_connecting" tools:ignore="MissingTranslation">Connecting to %1$s…</string>
+    <string name="pcaudio_picker_unreachable" tools:ignore="MissingTranslation">Could not reach %1$s. Check that both are on the same network, or use Share link.</string>
+    <string name="pcaudio_picker_timeout" tools:ignore="MissingTranslation">%1$s did not start playing. Check the Windows firewall and that both are on the same network, or use Share link.</string>
+    <string name="pcaudio_picker_lost" tools:ignore="MissingTranslation">%1$s is no longer on the network.</string>
+    <string name="pcaudio_code_title" tools:ignore="MissingTranslation">Pair with %1$s</string>
+    <string name="pcaudio_code_hint" tools:ignore="MissingTranslation">Type the 6-digit code shown on the PC.</string>
+    <string name="pcaudio_code_ok" tools:ignore="MissingTranslation">Pair</string>
+    <string name="pcaudio_code_bad" tools:ignore="MissingTranslation">Wrong code. Check the PC and try again.</string>
+    <string name="pcaudio_code_locked" tools:ignore="MissingTranslation">Too many wrong codes. Wait about 15 seconds and type the new code shown on the PC.</string>
+</resources>

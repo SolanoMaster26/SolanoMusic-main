@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pcaudio_tile_label">Audio a la PC</string>
+    <string name="pcaudio_tile_on">Enviando</string>
+    <string name="pcaudio_tile_off">Toca para iniciar</string>
+    <string name="pcaudio_channel_name">Audio a la PC</string>
+    <string name="pcaudio_notif_title">Enviando audio a la PC · %1$d escuchando</string>
+    <string name="pcaudio_notif_starting">Iniciando…</string>
+    <string name="pcaudio_stop">Detener</string>
+    <string name="pcaudio_share">Compartir enlace</string>
+    <string name="pcaudio_copy">Copiar enlace</string>
+    <string name="pcaudio_copied">Enlace copiado</string>
+    <string name="pcaudio_dialog_title">Audio a la PC activo</string>
+    <string name="pcaudio_dialog_body">Abre este enlace en el navegador de una PC conectada al mismo Wi-Fi y pulsa reproducir:\n\n%1$s</string>
+    <string name="pcaudio_no_network">No se encontró dirección Wi-Fi. Conéctate a Wi-Fi, o por USB ejecuta \"adb forward tcp:%1$d tcp:%1$d\" y abre http://localhost:%1$d en la PC con el código ?k= del enlace.</string>
+    <string name="pcaudio_failed">No se pudo iniciar la transmisión de audio.</string>
+    <string name="pcaudio_picker_title">Reproducir en una PC</string>
+    <string name="pcaudio_picker_searching">Buscando PCs en este Wi-Fi…</string>
+    <string name="pcaudio_picker_help">No se encontró ninguna PC. Abre SolanoMusic PC en la misma red Wi-Fi.</string>
+    <string name="pcaudio_picker_choose">Elige una PC</string>
+    <string name="pcaudio_picker_row_paired">%1$s  ✓ emparejada</string>
+    <string name="pcaudio_picker_connecting">Conectando con %1$s…</string>
+    <string name="pcaudio_picker_unreachable">No se pudo contactar con %1$s. Revisa que estén en la misma red, o usa Compartir enlace.</string>
+    <string name="pcaudio_picker_timeout">%1$s no empezó a reproducir. Revisa el firewall de Windows y que estén en la misma red, o usa Compartir enlace.</string>
+    <string name="pcaudio_picker_lost">%1$s ya no está en la red.</string>
+    <string name="pcaudio_code_title">Emparejar con %1$s</string>
+    <string name="pcaudio_code_hint">Escribe el código de 6 dígitos que muestra la PC.</string>
+    <string name="pcaudio_code_ok">Emparejar</string>
+    <string name="pcaudio_code_bad">Código incorrecto. Revisa la PC e inténtalo de nuevo.</string>
+    <string name="pcaudio_code_locked">Demasiados códigos incorrectos. Espera unos 15 segundos y escribe el código nuevo que muestra la PC.</string>
+</resources>

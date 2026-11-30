@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="pass_title" tools:ignore="MissingTranslation">SolanoMusic Pass</string>
+    <string name="pass_row_subtitle" tools:ignore="MissingTranslation">Your listening ID</string>
+    <string name="pass_stub" tools:ignore="MissingTranslation">Member pass</string>
+    <string name="pass_number_label" tools:ignore="MissingTranslation">Pass no.</string>
+    <string name="pass_tier_label" tools:ignore="MissingTranslation">Tier</string>
+    <string name="pass_member_label" tools:ignore="MissingTranslation">Member</string>
+    <string name="pass_this_device" tools:ignore="MissingTranslation">This device</string>
+    <string name="pass_tier_silver" tools:ignore="MissingTranslation">Silver</string>
+    <string name="pass_chip_member" tools:ignore="MissingTranslation">Member</string>
+    <string name="pass_greeting" tools:ignore="MissingTranslation">Hi, %1$s!</string>
+    <string name="pass_tier_gold" tools:ignore="MissingTranslation">Gold</string>
+    <string name="pass_founder" tools:ignore="MissingTranslation">Founder member</string>
+    <string name="pass_footer" tools:ignore="MissingTranslation">Your listening identity, printed only on this device.</string>
+    <string name="pass_name_title" tools:ignore="MissingTranslation">Username</string>
+    <string name="pass_name_unset" tools:ignore="MissingTranslation">Choose a name</string>
+    <string name="pass_name_hint" tools:ignore="MissingTranslation">Name on your pass</string>
+    <string name="pass_name_save" tools:ignore="MissingTranslation">Save</string>
+    <string name="pass_name_cancel" tools:ignore="MissingTranslation">Cancel</string>
+    <string name="pass_name_reset" tools:ignore="MissingTranslation">Use account name</string>
+    <string name="pass_name_footer" tools:ignore="MissingTranslation">Pick the name your pass shows, even if you are signed in with an account. It stays on this device.</string>
+    <string name="pass_tier_black" tools:ignore="MissingTranslation">Black</string>
+    <string name="pass_creator" tools:ignore="MissingTranslation">App Creator</string>
+</resources>

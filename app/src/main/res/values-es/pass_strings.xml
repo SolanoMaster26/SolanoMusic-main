@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pass_title">Pase SolanoMusic</string>
+    <string name="pass_row_subtitle">Tu identidad de escucha</string>
+    <string name="pass_stub">Pase de</string>
+    <string name="pass_number_label">N.° de pase</string>
+    <string name="pass_tier_label">Nivel</string>
+    <string name="pass_member_label">Miembro</string>
+    <string name="pass_this_device">Este dispositivo</string>
+    <string name="pass_tier_silver">Silver</string>
+    <string name="pass_chip_member">Member</string>
+    <string name="pass_greeting">¡Hola, %1$s!</string>
+    <string name="pass_tier_gold">Gold</string>
+    <string name="pass_founder">Founder member</string>
+    <string name="pass_footer">Tu identidad de escucha, impresa solo en este dispositivo.</string>
+    <string name="pass_name_title">Nombre de usuario</string>
+    <string name="pass_name_unset">Elige un nombre</string>
+    <string name="pass_name_hint">Nombre en tu pase</string>
+    <string name="pass_name_save">Guardar</string>
+    <string name="pass_name_cancel">Cancelar</string>
+    <string name="pass_name_reset">Usar nombre de la cuenta</string>
+    <string name="pass_name_footer">Elige el nombre que muestra tu pase, aunque tengas una cuenta añadida. Se queda solo en este dispositivo.</string>
+    <string name="pass_tier_black">Black</string>
+    <string name="pass_creator">App Creator</string>
+</resources>
